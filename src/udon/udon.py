@@ -488,9 +488,12 @@ def do_create_channel():
 	if not server:
 		error_and_exit("server FQDN not found")
 
+	# TODO check for root cert
+
 	port = input("server port? (defaults to 50051): ")
 	if not port:
 		port = "50051"
+
 	# TODO Ping server
 
 	pub_key = input("Enter you public key name: ")
