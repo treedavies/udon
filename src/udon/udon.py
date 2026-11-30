@@ -212,6 +212,33 @@ def get_input():
 	return Z.strip()
 
 
+def do_ping_server(options):
+	"""
+		Ping server of channel
+	"""
+	home_dir = udon.udon_utils.home_dir()
+	cfg = None
+
+	path = udon.channel_cfg_path(options.ping_channel_server)
+	if not os.path.exists(path):
+		error_and_exit(f"udon.do_ping_server() - Path not found: {path}")
+
+	try:
+		cfg = udon.udon_utils.toml_to_dict(path)
+	except Exception as e:
+		error_and_exit(f"udon.do_ping_server() - config.Config() {e}")
+
+	client = udon.udon_client()
+	if not client.c_load_config(cfg):
+		error_and_exit("udon.do_ping_server() - c_load_config failure")
+	
+	resp = client.c_ping()
+	if resp == True:
+		print(f"{cfg["server_fqdn"]}: Online")
+	else:
+		print(f"{cfg["server_fqdn"]}: Unavailable")
+
+
 def do_commit_message(options, add_member="", drop_member=""):
 	"""
 		Run message (send) commit() workflow
@@ -488,18 +515,24 @@ def do_create_channel():
 	if not server:
 		error_and_exit("server FQDN not found")
 
-	# TODO check for root cert
+	""" Verfiy root certificate is present """
+	home_dir = udon.udon_utils.home_dir()
+	TLS = f"{home_dir}/.udon/TLS/"
+	assumed_name = f"{server}-root.crt"
+	if udon.safe_path(TLS, assumed_name):
+		rt_file_path = f"{TLS}/{server}-root.crt"
+	if not os.path.exists(rt_file_path):
+		error_and_exit(f"Could not find root cert for {server}")
 
 	port = input("server port? (defaults to 50051): ")
 	if not port:
 		port = "50051"
 
-	# TODO Ping server
-
 	pub_key = input("Enter you public key name: ")
 	pub_key_path = udon.client_side_key_path(pub_key)
 	if not os.path.exists(pub_key_path):
 		error_and_exit("public key not found")
+	dest_lst = list(pub_key)
 
 	""" Test pub key path """
 	if not os.path.exists(udon.client_side_key_path(pub_key)):
@@ -513,8 +546,7 @@ def do_create_channel():
 	priv_key = priv_key_path.split('/')[-1]
 
 	i = udon_init.Initialization()
-	lst = [pub_key]
-	i.create_config('create', chan_name, pub_key, priv_key_path, server, lst)
+	i.create_config('create', chan_name, pub_key, priv_key_path, server, dest_lst)
 
 
 if __name__ == '__main__':
@@ -597,6 +629,9 @@ if __name__ == '__main__':
 
 	parser.add_option("-k", "--list-keys", dest="list_keys", action='store_true',
 	help="list local keys and digests. Example: udon --list-keys")
+
+	parser.add_option("--ping", dest="ping_channel_server",
+						help="Example: udon --ping <channel>")
 
 	parser.add_option("-v", "--version", dest="version", action='store_true', metavar="", help="udon --version")
 
@@ -695,3 +730,7 @@ if __name__ == '__main__':
 	if options.create_channel:
 		t = Test().check_all_configs()
 		do_create_channel()
+
+	if options.ping_channel_server:
+		t = Test().check_all_configs()
+		do_ping_server(options)
