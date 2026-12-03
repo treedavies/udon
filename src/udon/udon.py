@@ -518,21 +518,27 @@ def do_create_channel():
 	""" Verfiy root certificate is present """
 	home_dir = udon.udon_utils.home_dir()
 	TLS = f"{home_dir}/.udon/TLS/"
-	assumed_name = f"{server}-root.crt"
-	if udon.safe_path(TLS, assumed_name):
-		rt_file_path = f"{TLS}/{server}-root.crt"
+	print(f"The server's root cert should be located at:{TLS}")
+	root_cert = input(f"Enter name of root certificate for {server}: ")
+	if udon.safe_path(TLS, root_cert):
+		rt_file_path = f"{TLS}/{root_cert}"
+	else:
+		error_and_exit("Root cert not found in valid path")
 	if not os.path.exists(rt_file_path):
-		error_and_exit(f"Could not find root cert for {server}")
+		error_and_exit(f"Could not find root cert {rt_file_path}")
 
 	port = input("server port? (defaults to 50051): ")
 	if not port:
 		port = "50051"
 
 	pub_key = input("Enter you public key name: ")
+	if not ".pub" in pub_key:
+		error_and_exit("Key name does not end in .pub")
+
 	pub_key_path = udon.client_side_key_path(pub_key)
 	if not os.path.exists(pub_key_path):
 		error_and_exit("public key not found")
-	dest_lst = list(pub_key)
+	dest_lst = [pub_key]
 
 	""" Test pub key path """
 	if not os.path.exists(udon.client_side_key_path(pub_key)):

@@ -208,11 +208,8 @@ class udon_client:
 		for k in klist:
 			if ".pub" in k:
 				cskp = client_side_key_path(k)
-
 				md5 = udon_utils.utl_file_md5(cskp)
-
 				self.key_paths[k] = cskp
-
 				self.keyname_to_hash[k] = md5
 				self.hash_to_keyname[md5] = k
 
