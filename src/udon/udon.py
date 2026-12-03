@@ -168,6 +168,7 @@ def do_read(read_channel: str, read_unread=False):
 		key     = msg[3]
 		channel = msg[4]
 		message = msg[5]
+		alias   = msg[6]
 
 		if key in client.hash_to_keyname.keys():
 			key = client.hash_to_keyname[key]
@@ -176,8 +177,9 @@ def do_read(read_channel: str, read_unread=False):
 		fmtd_out = "".join([f"#{msg_num}: ",
 					f"{time}\n",
 					f"{verify} ",
-					f"{key} ",
-					f"[{channel}]\n{message}\n"])
+					f"[{channel}] ",
+					f"{alias}:{key}",
+					f"\n{message}\n"])
 		print(fmtd_out)
 
 		chan = f"chan_{channel}"

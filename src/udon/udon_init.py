@@ -338,8 +338,11 @@ ssl_cert_key = '{self.home_dir}/{UDON_TLS_DIR}/{subject}.key'
 		if mode == 'update':
 			file_mode = "w"
 
+		alias_name = pkn.replace(".pub", "")
+
 		cfg = f"""
 channel = "{channel}"
+alias = "{alias_name}"
 client_key_name = '{pkn}'
 client_private_key = '{privkn}'
 client_db_path = '{self.home_dir}/{UDON_DB_DIR}/{pkn}-udon-local.db'

@@ -161,6 +161,7 @@ class udon_client:
 		self.server_port    = None
 		self.channel_name   = None
 		self.ssl_root       = None
+		self.alias          = None
 
 
 	def c_load_config(self, cfg: dict) -> bool:
@@ -185,6 +186,7 @@ class udon_client:
 			self.server_port    = self.config["server_port"]
 			self.channel_name   = self.config['channel']
 			self.ssl_root       = self.config["ssl_root"]
+			self.alias          = self.config["alias"]
 		except Exception as e:
 			error(f"udon_client.c_load_config()- {e}")
 			return False
@@ -249,6 +251,7 @@ class udon_client:
 		handles = {}
 		struct = {}
 		struct["channel"] = self.channel_name
+		struct["alias"] = self.alias
 		recipients = self.recipients
 
 		for e in recipients:
@@ -355,6 +358,7 @@ class udon_client:
 		MESSAGE["timestamp"] = time_stamp
 		MESSAGE["message"] = msg
 		MESSAGE["src"] = msg_sender_key_hash
+		MESSAGE["alias"] = self.alias
 		MESSAGE["channel_info"] = channel
 
 		""" Signature of MESSAGE"""
@@ -870,8 +874,9 @@ class udon_client:
 		channel = msg["channel_info"]["channel"]
 		msg_timestamp = msg["timestamp"]
 		msg_content = msg["message"]
+		alias = msg["alias"]
 
-		msg_as_lst = [msg_num, msg_timestamp, validity, source, channel, msg_content]
+		msg_as_lst = [msg_num, msg_timestamp, validity, source, channel, msg_content, alias]
 		return msg_as_lst
 
 
