@@ -246,22 +246,22 @@ class udon_client:
 			(drop_member, str)]):
 			return None
 
-		home_dir = udon_utils.home_dir()
-		lst = []
-		handles = {}
 		struct = {}
+		recip_lst = []
+		handles = {}
+		home_dir = udon_utils.home_dir()
 		struct["channel"] = self.channel_name
 		struct["alias"] = self.alias
 		recipients = self.recipients
 
-		for e in recipients:
-			if e:
-				h = self.keyname_to_hash[e]
-				lst.append(h)
-		struct["recipients"] = lst
+		for r in recipients:
+			if r:
+				h = self.keyname_to_hash[r]
+				recip_lst.append(h)
+		struct["recipients"] = recip_lst
 
-		for hash in lst:
-			handles[hash] = self.hash_to_keyname[hash]
+		for key_hash in recip_lst:
+			handles[key_hash] = self.hash_to_keyname[key_hash]
 		struct["handles"] = handles
 
 		if add_member != "":
