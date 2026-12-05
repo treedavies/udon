@@ -1203,6 +1203,7 @@ class udon_client:
 				else:
 					last = int(server_msg_count) +1
 
+				# TODO check return
 				msgs_synced = self.c_check_sync(first, last, diff, quiet)
 				total_synced = total_synced + msgs_synced
 				local_msg_count, server_msg_count, diff = self.local_remote_count()
@@ -1210,6 +1211,7 @@ class udon_client:
 				if single_batch:
 					return total_synced
 
+				""" Do not return until all messages are fetched """
 				if int(local_msg_count) == int(server_msg_count):
 					return total_synced
 
@@ -1221,7 +1223,7 @@ class udon_client:
 		if "add_member" in channel_info.keys():
 			member = channel_info["add_member"]
 		else:
-			error("add_member_to_list(): member key not found")
+			error("add_member_to_list(): 'add_member' key not found")
 			return False
 
 		""" This self.key_name is invited to a channel """
