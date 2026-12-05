@@ -1100,11 +1100,13 @@ class udon_client:
 
 		if not os.path.exists(cfg_path):
 			uinit = Initialization()
-			uinit.create_config("create", channel, 
+			successful = uinit.create_config("create", channel, 
 										self.key_name,
 										self.priv_key_path,
 										self.server_fqdn,
 										recips)
+			if not successful:
+				error("create_chan_cfg_from_msg(): create_config", True)
 		return True
 
 
@@ -1231,12 +1233,14 @@ class udon_client:
 		dest_lst.sort()
 
 		uinit = Initialization()
-		uinit.create_config(mode='update',
+		successful = uinit.create_config(mode='update',
 					channel=cfg["channel"],
 					pkn=cfg["client_key_name"],
 					privkn=cfg["client_private_key"],
 					fqdn=cfg["server_fqdn"],
 					dest_lst=dest_lst)
+		if not successful:
+			error("add_member_to_list(): create_config", True)
 
 		self.c_fetch_and_load_absent_keys(channel_info)
 		return True
@@ -1268,12 +1272,14 @@ class udon_client:
 			dest_lst.sort()
 
 			uinit = Initialization()
-			uinit.create_config(mode='update',
+			successful = uinit.create_config(mode='update',
 					channel=cfg["channel"],
 					pkn=cfg["client_key_name"],
 					privkn=cfg["client_private_key"],
 					fqdn=cfg["server_fqdn"],
 					dest_lst=dest_lst)
+			if not successful:
+				error("drop_member_from_list(): create_config", True)
 
 		""" TODO: If dropping a key, there is no need to fetch it"""
 		self.c_fetch_and_load_absent_keys(channel_info)

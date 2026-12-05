@@ -554,7 +554,9 @@ def do_create_channel():
 	priv_key = priv_key_path.split('/')[-1]
 
 	i = udon_init.Initialization()
-	i.create_config('create', chan_name, pub_key, priv_key_path, server, dest_lst)
+	successful = i.create_config('create', chan_name, pub_key, priv_key_path, server, dest_lst)
+	if not successful:
+		error("do_create_channel(): create_config", True)
 
 
 if __name__ == '__main__':

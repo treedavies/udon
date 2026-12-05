@@ -151,7 +151,9 @@ class Initialization:
 				dest_lst = [f"{name}.pub"]
 
 				priv_key_path = f"{client_keys_dir}/{name}"
-				self.create_config('create', name, name+'.pub', priv_key_path, hostname, dest_lst)
+				successful = self.create_config('create', name, name+'.pub', priv_key_path, hostname, dest_lst)
+				if not successful:
+					error("create_chan_cfg_from_msg(): create_config", True)
 
 
 	def create_test_keys(self):
@@ -200,7 +202,9 @@ class Initialization:
 
 		dest_lst = ["test_key_A.pub",]
 		priv_key_path = f"{client_keys_dir}/test_key_A"
-		self.create_config('create', 'test', 'test_key_A.pub', priv_key_path, hostname, dest_lst)
+		successful = self.create_config('create', 'test', 'test_key_A.pub', priv_key_path, hostname, dest_lst)
+		if not successful:
+			error("create_test_keys(): create_config", True)
 
 
 	def create_keys(self, key_size: int):
@@ -322,13 +326,15 @@ ssl_cert_key = '{self.home_dir}/{UDON_TLS_DIR}/{subject}.key'
 		return subject.replace('/CN=','')
 
 
-	def create_config(self, mode: str, channel: str, pkn: str, privkn: str, fqdn: str, dest_lst: list):
+	def create_config(self, mode: str, channel: str, pkn: str, privkn: str, fqdn: str, dest_lst: list) -> bool:
 		""" Create channel config 
 			mode: create/update
 			channel: channel name
 			pkn: public key name (not path)
 			privkn: private key (abs path)
-			fqdn:
+			fqdn: fully qualified domain name
+
+			returns: bool
 		"""
 		chan_cfg_path = f"{self.home_dir}/{UDON_CHAN_DIR}/{channel}"
 		dest_lst = str(dest_lst)
@@ -353,11 +359,15 @@ ssl_root = '{self.home_dir}/{UDON_TLS_DIR}/{fqdn}-root.crt'
 dest_key_name_list = {dest_lst}
 """
 
-		with open(chan_cfg_path, file_mode) as fd:
-			fd.write(cfg)
-		os.chmod(chan_cfg_path, 0o700)
+		try:
+			with open(chan_cfg_path, file_mode) as fd:
+				fd.write(cfg)
+			os.chmod(chan_cfg_path, 0o700)
+		except Excepton as e:
+			error("create_config()", True)
+			return False
 		print(f" {mode}d {chan_cfg_path}")
-		return
+		return True
 
 
 	def init_env(self):
