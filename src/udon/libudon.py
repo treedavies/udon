@@ -88,7 +88,10 @@ def client_side_keys_dir() -> str:
 
 
 def client_side_key_path(key: str) -> str:
-	""" return client side key path """
+	""" 
+		return client side key path.
+		return empty string on error
+	"""
 	BASE = client_side_keys_dir()
 	path = os.path.join(BASE, key)
 	if not safe_path(BASE, key):
@@ -890,7 +893,7 @@ class udon_client:
 		return msg_as_lst
 
 
-	def c_fetch_and_load_absent_keys(self, channel_info: dict) -> list:
+	def c_fetch_and_load_absent_keys(self, channel_info: dict) -> bool:
 		"""
 			Load newly fetched keys for client use.
 		"""
@@ -898,14 +901,19 @@ class udon_client:
 		fetched_lst = self._fetch_absent_keys(channel_info)
 		for tpl in fetched_lst:
 			handle = tpl[0]
-
 			khash = tpl[1]
+
 			self.recipients.append(handle)
 			self.keyname_to_hash[handle] = khash
 			self.hash_to_keyname[khash] = handle
-			self.key_paths[handle] = client_side_key_path(handle)
+
+			pub_key_path = client_side_key_path(handle)
+			if pub_key_path:
+				self.key_paths[handle] = pub_key_path
+			else:
+				error(f"c_fetch_and_load_absent_keys(): {pub_key_path} path not found", True)
 			output(f"Fetched Key: {handle}")
-		return fetched_lst
+		return True
 
 
 	def _fetch_absent_keys(self, channel_info: dict) -> list:
@@ -1061,8 +1069,7 @@ class udon_client:
 			nr_synced = nr_synced + 1
 
 			""" verify channel keys exist locally. Fetch them if not. """
-			# TODO fetched_lst not used.
-			fetched_lst = self.c_fetch_and_load_absent_keys(channel_info)
+			self.c_fetch_and_load_absent_keys(channel_info)
 
 			""" 
 			Create channel config if not already exist 
@@ -1088,7 +1095,6 @@ class udon_client:
 
 
 	def create_chan_cfg_from_msg(self, channel_info) -> bool:
-		# TODO: review retuns
 		home_dir = udon_utils.home_dir()
 		channel = channel_info["channel"]
 		cfg_path = f"{home_dir}/{UDON_CHAN_DIR}/{channel}"
@@ -1107,6 +1113,7 @@ class udon_client:
 										recips)
 			if not successful:
 				error("create_chan_cfg_from_msg(): create_config", True)
+				return False
 		return True
 
 
@@ -1196,7 +1203,6 @@ class udon_client:
 				else:
 					last = int(server_msg_count) +1
 
-				fetch_count = int(last) - int(first)
 				msgs_synced = self.c_check_sync(first, last, diff, quiet)
 				total_synced = total_synced + msgs_synced
 				local_msg_count, server_msg_count, diff = self.local_remote_count()
