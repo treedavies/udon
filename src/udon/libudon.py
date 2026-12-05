@@ -39,6 +39,7 @@ UDON_SERVER_SIDE_KEYS = '.udon/keys/server_side_keys'
 UDON_TLS_DIR = '.udon/TLS'
 UDON_LOGS_DIR = '.udon/logs'
 
+
 def safe_path(BASE: str, fname: str) -> bool:
 	"""
 		Safety check - determine if abs path is under /home/$User/.UDON/
@@ -51,9 +52,11 @@ def safe_path(BASE: str, fname: str) -> bool:
 		return False
 	return True
 
+
 def channel_dir() -> str:
 	home_dir = udon_utils.home_dir()
 	return f"{home_dir}/{UDON_CHAN_DIR}/"
+
 
 def channel_cfg_path(chan: str) -> str:
 	BASE = channel_dir()
@@ -62,10 +65,12 @@ def channel_cfg_path(chan: str) -> str:
 		return ""
 	return os.path.join(BASE, chan)
 
+
 def server_side_keys_dir() -> str:
 	""" return directory path """
 	home_dir = udon_utils.home_dir()
 	return f"{home_dir}/{UDON_SERVER_SIDE_KEYS}/"
+
 
 def server_side_key_path(key: str) -> str:
 	""" return server side key path """
@@ -75,10 +80,12 @@ def server_side_key_path(key: str) -> str:
 		return ""
 	return os.path.join(BASE, key)
 
+
 def client_side_keys_dir() -> str:
 	""" return directory path """
 	home_dir = udon_utils.home_dir()
 	return f"{home_dir}/{UDON_CLIENT_SIDE_KEYS}/"
+
 
 def client_side_key_path(key: str) -> str:
 	""" return client side key path """
@@ -88,6 +95,7 @@ def client_side_key_path(key: str) -> str:
 		return ""
 	return os.path.join(BASE, key)
 
+
 def debug(msg: str, enable=False):
 	"""
 		DEBUG: global variable. Set to True to enable debug out for all
@@ -95,6 +103,7 @@ def debug(msg: str, enable=False):
 	"""
 	if DEBUG or enable:
 		print(f"DEBUG:{msg}")
+
 
 def error(msg: str, to_file=False):
 	"""
@@ -825,6 +834,7 @@ class udon_client:
 
 	def c_decrypt_message(self, cipher_msg: list) -> list:
 		"""
+			Decrypt message blob
 		"""
 		VALID = "\033[0;32;48m[V]\033[0m"
 		NOT_VALID = "\033[0;31;48m[!]\033[0m"
@@ -1078,6 +1088,7 @@ class udon_client:
 
 
 	def create_chan_cfg_from_msg(self, channel_info) -> bool:
+		# TODO: review retuns
 		home_dir = udon_utils.home_dir()
 		channel = channel_info["channel"]
 		cfg_path = f"{home_dir}/{UDON_CHAN_DIR}/{channel}"
