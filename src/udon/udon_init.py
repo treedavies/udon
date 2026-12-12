@@ -99,6 +99,7 @@ class Initialization:
 		client_keys_dir = f"{self.home_dir}/{UDON_CLIENT_KEYS_DIR}"
 		server_keys_dir = f"{self.home_dir}/{UDON_SERVER_KEYS_DIR}"
 		hostname = platform.node()
+		home_dir = udon.udon_utils.home_dir()
 
 		if not os.path.exists(client_keys_dir):
 			print(f"ERROR: Path not found: {client_keys_dir}")
@@ -108,6 +109,16 @@ class Initialization:
 		op = input("\nCreate a user key? (y/n): ")
 		if op == "y":
 			name = input(" Name of key: ")
+
+			server = input("\nServer FQDN?: ")
+			if server == "":
+				sys.exit(" server name can not be empty")
+			else:
+				FQDN = server
+				rt_crt_path = f"{home_dir}/.udon/TLS/{FQDN}-root.crt"
+				if not os.path.exists(rt_crt_path):
+					print(f"WARNING: {FQDN}'s root cert not found at {rt_crt_path}")
+					print("This will be needed to establish a connection with {FQDN}")
 
 			print("\n Minimum reccomended Key size: 4096")
 			print(" Note: Larger key sizes will icrease encoding time")
@@ -363,8 +374,8 @@ dest_key_name_list = {dest_lst}
 			with open(chan_cfg_path, file_mode) as fd:
 				fd.write(cfg)
 			os.chmod(chan_cfg_path, 0o700)
-		except Excepton as e:
-			error("create_config()", True)
+		except Exception as e:
+			print("Error: create_config()")
 			return False
 		print(f" {mode}d {chan_cfg_path}")
 		return True
@@ -381,7 +392,6 @@ dest_key_name_list = {dest_lst}
 		subject = self.create_tls_certs()
 		self.create_server_config(subject)
 		self.create_test_keys()
-		self.ask_to_create_key()
 		sys.exit(0)
 
 #if __name__ == '__main__':

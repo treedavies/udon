@@ -1014,7 +1014,7 @@ class Test:
 		home_dir = udon_utils.home_dir()
 		root_cert = cfg["ssl_root"]
 		if not os.path.exists(root_cert):
-			print(f"Error: verify_root_cert() - path not found {root_cert}")
+			print(f"Error: verify_root_cert(): Channel '{cfg["channel"]}' - path not found: {root_cert}")
 			return False
 		return True
 

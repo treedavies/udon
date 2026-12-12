@@ -504,6 +504,11 @@ def do_list_local_channels():
 		print(f"* {fname}")
 
 
+def do_create_key():
+	i = udon_init.Initialization()
+	i.ask_to_create_key()
+
+
 def do_create_channel():
 	""" Create new channel process """
 	chan_name = input("\nChannel name?: ")
@@ -522,10 +527,12 @@ def do_create_channel():
 	TLS = f"{home_dir}/.udon/TLS/"
 	print(f"The server's root cert should be located at:{TLS}")
 	root_cert = input(f"Enter name of root certificate for {server}: ")
+
 	if udon.safe_path(TLS, root_cert):
 		rt_file_path = f"{TLS}/{root_cert}"
 	else:
-		error_and_exit("Root cert not found in valid path")
+		error_and_exit(f"Root cert not found in valid path")
+
 	if not os.path.exists(rt_file_path):
 		error_and_exit(f"Could not find root cert {rt_file_path}")
 
@@ -640,6 +647,9 @@ if __name__ == '__main__':
 	parser.add_option("-k", "--list-keys", dest="list_keys", action='store_true',
 	help="list local keys and digests. Example: udon --list-keys")
 
+	parser.add_option("--create-key", dest="create_key", action='store_true',
+	help="Create user key pair. Example: udon --create-key")
+
 	parser.add_option("--ping", dest="ping_channel_server",
 						help="Example: udon --ping <channel>")
 
@@ -740,6 +750,10 @@ if __name__ == '__main__':
 	if options.create_channel:
 		t = Test().check_all_configs()
 		do_create_channel()
+
+	if options.create_key:
+		t = Test().check_all_configs()
+		do_create_key()
 
 	if options.ping_channel_server:
 		t = Test().check_all_configs()
