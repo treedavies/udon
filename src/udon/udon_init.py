@@ -98,8 +98,6 @@ class Initialization:
 		skip = False
 		client_keys_dir = f"{self.home_dir}/{UDON_CLIENT_KEYS_DIR}"
 		server_keys_dir = f"{self.home_dir}/{UDON_SERVER_KEYS_DIR}"
-		hostname = platform.node()
-		home_dir = udon.udon_utils.home_dir()
 
 		if not os.path.exists(client_keys_dir):
 			print(f"ERROR: Path not found: {client_keys_dir}")
@@ -109,16 +107,6 @@ class Initialization:
 		op = input("\nCreate a user key? (y/n): ")
 		if op == "y":
 			name = input(" Name of key: ")
-
-			server = input("\nServer FQDN?: ")
-			if server == "":
-				sys.exit(" server name can not be empty")
-			else:
-				FQDN = server
-				rt_crt_path = f"{home_dir}/.udon/TLS/{FQDN}-root.crt"
-				if not os.path.exists(rt_crt_path):
-					print(f"WARNING: {FQDN}'s root cert not found at {rt_crt_path}")
-					print("This will be needed to establish a connection with {FQDN}")
 
 			print("\n Minimum reccomended Key size: 4096")
 			print(" Note: Larger key sizes will icrease encoding time")
@@ -158,13 +146,6 @@ class Initialization:
 				with open(skp_path, 'wb') as f:
 					print(f" Writing Public key: {skp_path}")
 					f.write(pub)
-
-				dest_lst = [f"{name}.pub"]
-
-				priv_key_path = f"{client_keys_dir}/{name}"
-				successful = self.create_config('create', name, name+'.pub', priv_key_path, hostname, dest_lst)
-				if not successful:
-					error("create_chan_cfg_from_msg(): create_config", True)
 
 
 	def create_test_keys(self):
