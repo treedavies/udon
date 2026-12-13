@@ -102,13 +102,6 @@ Initialization will perform the following actions:
   If you have a certificate provided by a Certificate Authority (CA), see
   section 6.1, which explains how to setup with LetsEncrypt Certbot Certs.
 
-* Create a user public/private key pair. These are written to
-  `cleint_side_key/` and `server_side_key/` directories.
-
-* If you created a user key, `udon --init` will generate a channel config
-  with the same name as the key, at `/home/.udon/channel_cfs/`. This will
-  allow you to test the key by sending messages to yourself.
-
 # 3. Run the server
 
 Starting the server as a daemon (background) process:
@@ -119,13 +112,37 @@ Starting the server as a terminal-bound (foreground) process:
 
 	udon --server
 
-# 3.1 Adding users to the service
+
+# 3.1 Create user keys
+
+The `--create-keys` flag will assist in creating new user keys.
+
+  `udon --create-keys`
+
+verify using `--list-keys`
+
+  `udon --list-keys`
+
+# 3.2 Adding users to the service
 
 On the server host, copy the public keys of the users to
 /home/$USER/.udon/keys/server_side_keys/. This allows the server to
 authenticate user requests. When the server starts, it will rename
 the key files to the MD5sum, as this is how the server identifies
 users.
+
+# 3.3 Create channels
+
+Once keys are created, the --create-channel flag will assist in 
+creating a channel config which will you allso facilitate communication 
+with the server
+
+  `udon --create-channel`
+
+Verify channel creation with `--list-channels` to list channel configs.
+Additionally you can inspect a channel by name using `--show`
+
+  `udon --show <channel-name>`
 
 # 4. Run the tests
 
